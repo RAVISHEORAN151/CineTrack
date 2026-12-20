@@ -1,0 +1,248 @@
+
+@import "tailwindcss";
+
+/* ==================================
+   CineTrack - Burgundy & Rose Theme
+================================== */
+
+/* Light Theme */
+
+:root {
+    color-scheme: light;
+
+    --bg-main: #FFF8F9;
+    --bg-card: #FFFFFF;
+    --bg-secondary: #F8ECEF;
+    --bg-hover: #F3E1E6;
+
+    --accent: #A92E4D;
+    --accent-hover: #87223D;
+    --accent-soft: #F8E5EB;
+
+    --text-main: #25171C;
+    --text-secondary: #806C73;
+
+    --border: #EAD9DE;
+
+    --header-bg: rgba(255, 248, 249, 0.96);
+    --footer-bg: #FFF1F4;
+
+    --success: #16845B;
+    --danger: #C62845;
+    --warning: #B45309;
+    --info: #6D28D9;
+
+    /* Compatibility aliases used by components */
+    --bg: var(--bg-main);
+    --card: var(--bg-card);
+    --secondary: var(--bg-secondary);
+}
+
+/* Dark Theme */
+
+.dark {
+    color-scheme: dark;
+
+    --bg-main: #100A0C;
+    --bg-card: #26151B;
+    --bg-secondary: #1B1014;
+    --bg-hover: #382029;
+
+    --accent: #BE3455;
+    --accent-hover: #D94D70;
+    --accent-soft: #40202B;
+
+    --text-main: #FFF1F2;
+    --text-secondary: #B6A5AA;
+
+    --border: #432B33;
+
+    --header-bg: rgba(16, 10, 12, 0.96);
+    --footer-bg: #160D11;
+
+    --success: #4ADE80;
+    --danger: #FB7185;
+    --warning: #FBBF24;
+    --info: #A78BFA;
+
+    /* Compatibility aliases used by components */
+    --bg: var(--bg-main);
+    --card: var(--bg-card);
+    --secondary: var(--bg-secondary);
+}
+
+/* ==================================
+   Global Styles
+================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: Inter, Poppins, Arial, sans-serif;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* ==================================
+   Main Application Layout
+================================== */
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+    flex-direction: column;
+    background: var(--bg-main);
+    color: var(--text-main);
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.app-main {
+    flex: 1;
+}
+
+/* ==================================
+   Reusable Theme Classes
+================================== */
+
+.theme-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 12px;
+}
+
+.theme-surface {
+    background: var(--bg-secondary);
+    color: var(--text-main);
+}
+
+.theme-text-muted {
+    color: var(--text-secondary);
+}
+
+.theme-border {
+    border-color: var(--border);
+}
+
+.theme-button {
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    transition: background-color 0.2s ease;
+}
+
+.theme-button:hover {
+    background: var(--accent-hover);
+}
+
+.theme-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==================================
+   Form Elements
+================================== */
+
+.theme-input {
+    width: 100%;
+    background: var(--bg-secondary);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    outline: none;
+}
+
+.theme-input::placeholder {
+    color: var(--text-secondary);
+}
+
+.theme-input:focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent-soft);
+}
+
+/* ==================================
+   Skip Navigation
+================================== */
+
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 60;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+/* ==================================
+   Selection
+================================== */
+
+::selection {
+    background: var(--accent);
+    color: #FFFFFF;
+}
+
+/* ==================================
+   Scrollbar
+================================== */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) var(--bg-secondary);
+}
+
+/* ==================================
+   Reduced Motion
+================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
