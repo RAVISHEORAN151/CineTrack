@@ -1,3 +1,4 @@
+
 import express from "express";
 import cors from "cors";
 import env from "./config/env.js";
@@ -13,11 +14,27 @@ import errorMiddleware from "./middleware/error.middleware.js";
 
 const app = express();
 
+// Allowed frontend origins
+const allowedOrigins = [
+    env.FRONTEND_URL?.replace(/\/$/, ""),
+    "https://cine-track-8eja.vercel.app",
+    "https://cine-track-8eja-git-main-hemant-sheoran.vercel.app",
+    "https://cine-track-8eja-rnv4tfj5q-hemant-sheoran.vercel.app",
+].filter(Boolean);
+
 // CORS configuration
 app.use(
     cors({
-        origin: env.FRONTEND_URL,
+        origin: (origin, callback) => {
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(new Error("Not allowed by CORS"));
+        },
         credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
     })
 );
 
@@ -42,7 +59,7 @@ app.use("/api/v1/users", userRoutes);
 app.use("/api/v1/tmdb", tmdbRoutes);
 
 // 404 route handler
-app.use((req, res, next) => {
+app.use((req, res) => {
     res.status(404).json({
         success: false,
         message: `Route not found: ${req.originalUrl}`,
