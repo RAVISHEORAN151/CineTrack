@@ -1,21 +1,20 @@
+
 {
   "name": "cinetrack-backend",
   "version": "1.0.0",
-  "description": "CineTrack - Movie tracking application backend built with Node.js, Express, PostgreSQL, Prisma and TMDB API",
+  "description": "CineTrack movie tracking application backend built with Node.js, Express, MongoDB and TMDB API",
   "type": "module",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev"
+    "start": "node src/server.js"
   },
   "keywords": [
     "cinetrack",
     "nodejs",
     "express",
-    "postgresql",
-    "prisma",
+    "mongodb",
+    "mongoose",
     "tmdb"
   ],
   "author": "Ravi Sheoran",
@@ -30,11 +29,5 @@
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
-  },
-  "allowScripts": {
-    "@prisma/client@6.19.3": true,
-    "bcrypt@6.0.0": true,
-    "prisma@6.19.3": true,
-    "@prisma/engines@6.19.3": true
   }
 }
