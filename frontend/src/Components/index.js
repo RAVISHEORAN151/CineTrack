@@ -27,3 +27,4 @@ export { default as Toast } from "./Toast/Toast.jsx";
 export { default as CustomSelect } from "./Select/CustomSelect.jsx";
 export { default as Avatar } from "./Avatar/Avatar.jsx";
 export { default as BottomNav } from "./BottomNav/BottomNav.jsx";
+export { default as MovieFilters } from "./MovieFilters/MovieFilters.jsx";

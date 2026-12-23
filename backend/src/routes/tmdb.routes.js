@@ -6,6 +6,7 @@ import {
     getPopularMovies,
     getTrendingMovies,
     getMovieGenres,
+    discoverMovies
 } from "../controllers/tmdb.controller.js";
 
 const router = express.Router();
@@ -24,5 +25,7 @@ router.get("/genres", getMovieGenres);
 
 // Movie details by TMDB ID
 router.get("/movie/:tmdbId", getMovieDetails);
+
+router.get("/discover", discoverMovies);
 
 export default router;

@@ -1,13 +1,24 @@
-
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { Input, Button, Loader, EmptyState } from "../Components";
+import MovieFilters, { EMPTY_FILTERS } from "../Components/MovieFilters/MovieFilters";
 import tmdbService from "../services/tmdb.service.js";
 import { addMovie } from "../store/movieSlice";
 
-
 const IMAGE_BASE = "https://image.tmdb.org/t/p/w500";
+
+// Title search cannot filter on TMDB's side, so filter its results here.
+const matchesFilters = (movie, { genre, rating, language, decade }) => {
+    const year = Number(movie.release_date?.slice(0, 4));
+
+    return (
+        (!genre || movie.genre_ids?.includes(Number(genre))) &&
+        (!rating || movie.vote_average >= Number(rating)) &&
+        (!language || movie.original_language === language) &&
+        (!decade || (year >= Number(decade) && year < Number(decade) + 10))
+    );
+};
 
 function Discover() {
     const dispatch = useDispatch();
@@ -15,13 +26,18 @@ function Discover() {
     const owned = useSelector((state) => state.movies.movies);
 
     const [q, setQ] = useState("");
+    const [filters, setFilters] = useState(EMPTY_FILTERS);
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(false);
     const [addingId, setAddingId] = useState(null);
     const [error, setError] = useState("");
 
+    const name = q.trim();
+    const searchingByName = name.length >= 3;
+    const active = searchingByName || Object.values(filters).some(Boolean);
+
     useEffect(() => {
-        if (q.trim().length < 3) {
+        if (!active) {
             setResults([]);
             setError("");
             setLoading(false);
@@ -34,7 +50,11 @@ function Discover() {
 
         const timer = setTimeout(async () => {
             try {
-                const found = await tmdbService.searchMovies(q.trim());
+                const found = searchingByName
+                    ? (await tmdbService.searchMovies(name)).filter((movie) =>
+                          matchesFilters(movie, filters)
+                      )
+                    : await tmdbService.discoverMovies(filters);
 
                 if (!cancelled) {
                     setResults(found);
@@ -60,48 +80,47 @@ function Discover() {
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [q]);
+    }, [name, filters]);
 
     const add = async (movie) => {
-    try {
-        setAddingId(movie.id);
-        setError("");
+        try {
+            setAddingId(movie.id);
+            setError("");
 
-        const fullMovie = await tmdbService.getMovieDetails(movie.id);
+            const fullMovie = await tmdbService.getMovieDetails(movie.id);
 
-        await dispatch(
-            addMovie({
-                movie: {
-                    tmdbId: fullMovie.id,
-                    title: fullMovie.title,
-                    overview: fullMovie.overview || "",
-                    posterPath: fullMovie.poster_path || "",
-                    backdropPath: fullMovie.backdrop_path || "",
-                    releaseDate: fullMovie.release_date || null,
-                    genres: (fullMovie.genres || []).map(
-                        (genre) => genre.name
-                    ),
-                    voteAverage: fullMovie.vote_average || 0,
-                    runtime: fullMovie.runtime || null,
-                    originalLanguage: fullMovie.original_language || "",
-                },
-                status: "watchlist",
-                watched: false,
-            })
-        ).unwrap();
-
-    } catch (error) {
-        setError(
-            typeof error === "string"
-                ? error
-                : error.response?.data?.message ||
-                  error.message ||
-                  "Unable to add movie."
-        );
-    } finally {
-        setAddingId(null);
-    }
-};
+            await dispatch(
+                addMovie({
+                    movie: {
+                        tmdbId: fullMovie.id,
+                        title: fullMovie.title,
+                        overview: fullMovie.overview || "",
+                        posterPath: fullMovie.poster_path || "",
+                        backdropPath: fullMovie.backdrop_path || "",
+                        releaseDate: fullMovie.release_date || null,
+                        genres: (fullMovie.genres || []).map(
+                            (genre) => genre.name
+                        ),
+                        voteAverage: fullMovie.vote_average || 0,
+                        runtime: fullMovie.runtime || null,
+                        originalLanguage: fullMovie.original_language || "",
+                    },
+                    status: "watchlist",
+                    watched: false,
+                })
+            ).unwrap();
+        } catch (error) {
+            setError(
+                typeof error === "string"
+                    ? error
+                    : error.response?.data?.message ||
+                      error.message ||
+                      "Unable to add movie."
+            );
+        } finally {
+            setAddingId(null);
+        }
+    };
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -149,8 +168,14 @@ function Discover() {
                     className="mt-2 text-xs"
                     style={{ color: "var(--text-secondary)" }}
                 >
-                    Search movies using The Movie Database.
+                    Search by name, or leave it empty and use the filters.
                 </p>
+
+                <MovieFilters
+                    filters={filters}
+                    onChange={setFilters}
+                    searchingByName={searchingByName}
+                />
             </div>
 
             {/* Error */}
@@ -175,17 +200,14 @@ function Discover() {
             )}
 
             {/* Empty results */}
-            {!loading &&
-                !error &&
-                q.trim().length >= 3 &&
-                results.length === 0 && (
-                    <div className="mt-6">
-                        <EmptyState variant="no-results" />
-                    </div>
-                )}
+            {!loading && !error && active && results.length === 0 && (
+                <div className="mt-6">
+                    <EmptyState variant="no-results" />
+                </div>
+            )}
 
             {/* Initial message */}
-            {!loading && q.trim().length < 3 && (
+            {!loading && !active && (
                 <div
                     className="mt-6 rounded-xl border border-dashed px-4 py-12 text-center"
                     style={{ borderColor: "var(--border)" }}
@@ -206,7 +228,7 @@ function Discover() {
                         className="mt-1 text-sm"
                         style={{ color: "var(--text-secondary)" }}
                     >
-                        Start typing at least 3 letters to search.
+                        Type at least 3 letters or choose a filter.
                     </p>
                 </div>
             )}

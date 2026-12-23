@@ -78,10 +78,35 @@ const getMovieGenres = async () => {
     return data.genres;
 };
 
+const discoverMovies = async ({ genre, rating, country, language, decade, page } = {}) => {
+    const params = new URLSearchParams({
+        sort_by: "popularity.desc",
+        include_adult: "false",
+        page: String(Number(page) || 1),
+    });
+
+    if (genre) params.set("with_genres", genre);
+    if (country) params.set("with_origin_country", country);
+    if (language) params.set("with_original_language", language);
+
+    if (rating) {
+        params.set("vote_average.gte", rating);
+        params.set("vote_count.gte", "50");
+    }
+
+    if (decade) {
+        params.set("primary_release_date.gte", `${decade}-01-01`);
+        params.set("primary_release_date.lte", `${Number(decade) + 9}-12-31`);
+    }
+
+    return tmdbRequest(`/discover/movie?${params}`);
+};
+
 export {
     searchMovies,
     getMovieDetails,
     getPopularMovies,
     getTrendingMovies,
     getMovieGenres,
+    discoverMovies
 };

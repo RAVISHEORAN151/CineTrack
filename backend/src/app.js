@@ -20,21 +20,25 @@ const allowedOrigins = [
     "https://cine-track-8eja.vercel.app",
     "https://cine-track-8eja-git-main-hemant-sheoran.vercel.app",
     "https://cine-track-8eja-rnv4tfj5q-hemant-sheoran.vercel.app",
+    "http://localhost:5173"
 ].filter(Boolean);
 
-// CORS configuration
 app.use(
     cors({
         origin: (origin, callback) => {
+            console.log("CORS request from:", origin);
+
             if (!origin || allowedOrigins.includes(origin)) {
                 return callback(null, true);
             }
 
+            console.log("Blocked origin:", origin);
             return callback(new Error("Not allowed by CORS"));
         },
         credentials: true,
         methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allowedHeaders: ["Content-Type", "Authorization"],
+        optionsSuccessStatus: 204,
     })
 );
 

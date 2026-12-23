@@ -60,10 +60,21 @@ const getMovieGenres = asyncHandler(async (req, res) => {
     });
 });
 
+const discoverMovies = asyncHandler(async (req, res) => {
+    const movies = await tmdbService.discoverMovies(req.query);
+
+    res.status(200).json({
+        success: true,
+        message: "Movies discovered successfully.",
+        data: movies,
+    });
+});
+
 export {
     searchMovies,
     getMovieDetails,
     getPopularMovies,
     getTrendingMovies,
     getMovieGenres,
+    discoverMovies
 };
